@@ -3,15 +3,15 @@ import ReactMarkdown from 'react-markdown';
 import './ChatBot.css';
 
 export default function ChatBot({ recommendations, profile }) {
-  const [messages, setMessages] = useState([
-    { role: 'assistant', content: "Hi! I'm your compliance expert. Ask me anything about compliance." }
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const messagesEndRef = useRef(null);
+  const containerRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    }
   }, [messages]);
 
   const handleSend = async () => {
@@ -47,27 +47,29 @@ export default function ChatBot({ recommendations, profile }) {
   };
 
   return (
-    <div className="chatbot-container">
+    <div className="chatbot-panel">
       <div className="chatbot-header">Compliance Expert</div>
       
-      <div className="chatbot-messages">
+      <div className="chatbot-body" ref={containerRef}>
+        {messages.length === 0 && (
+          <div className="msg msg-assistant">
+            <ReactMarkdown>Hi! I'm your compliance expert. Ask me anything about the services you need.</ReactMarkdown>
+          </div>
+        )}
         {messages.map((msg, i) => (
           <div key={i} className={`msg msg-${msg.role}`}>
             <ReactMarkdown>{msg.content}</ReactMarkdown>
           </div>
         ))}
-        <div ref={messagesEndRef} />
       </div>
       
-      <div className="chatbot-input-area">
+      <div className="chatbot-footer">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyPress={(e) => {
-            if (e.key === 'Enter' && !loading) {
-              handleSend();
-            }
+            if (e.key === 'Enter' && !loading) handleSend();
           }}
           placeholder="Ask a question..."
           disabled={loading}
