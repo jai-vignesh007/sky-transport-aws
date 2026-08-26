@@ -10,14 +10,14 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [recommendations, setRecommendations] = useState(null);
   const [error, setError] = useState(null);
-  const [chatOpen, setChatOpen] = useState(false);
+  
+  // Removed chatOpen state entirely
 
   const handleWizardSubmit = async (formData) => {
     setLoading(true);
     setError(null);
 
     try {
-      // Call recommender Lambda function
       const response = await fetch(
         process.env.REACT_APP_RECOMMENDER_URL || 'https://api.example.com/recommend',
         {
@@ -101,40 +101,9 @@ function App() {
         )}
       </main>
 
-      {/* Floating Chat Button */}
+      {/* Renders ChatBot directly and lets it handle its own floating UI */}
       {step === 'results' && profile && recommendations && (
-        <>
-          {/* Chat Icon Button */}
-          <button
-            className="floating-chat-button"
-            onClick={() => setChatOpen(!chatOpen)}
-            title="Ask our compliance expert"
-          >
-            💬
-          </button>
-
-          {/* Chat Side Panel
-          <div className={`chat-side-panel ${chatOpen ? 'open' : ''}`}>
-            <div className="chat-panel-header">
-              <h3>Compliance Expert</h3>
-              <button
-                className="chat-close-btn"
-                onClick={() => setChatOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-            <ChatBot profile={profile} recommendations={recommendations} />
-          </div> */}
-
-          {/* Chat Panel Overlay (click to close)
-          {chatOpen && (
-            <div
-              className="chat-panel-overlay"
-              onClick={() => setChatOpen(false)}
-            />
-          )} */}
-        </>
+        <ChatBot profile={profile} recommendations={recommendations} />
       )}
 
       <footer className="app-footer">
