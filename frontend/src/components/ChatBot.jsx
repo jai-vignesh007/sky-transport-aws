@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import ReactMarkdown from 'react-markdown';
 
 function ChatBot({ profile, recommendations }) {
   const [messages, setMessages] = useState([
@@ -110,12 +109,7 @@ function ChatBot({ profile, recommendations }) {
             className={`message ${message.role === 'user' ? 'user-message' : 'bot-message'}`}
           >
             <div className="message-content">
-              {message.role === 'user' ? (
-                <p>{message.text}</p>
-              ) : (
-                <ReactMarkdown>{message.text}</ReactMarkdown>
-              )}
-              
+              <p>{message.text}</p>
               {message.sources && message.sources.length > 0 && (
                 <div className="message-sources">
                   <strong>Related services:</strong>
