@@ -170,7 +170,6 @@ def lambda_handler(event, context):
         
         return {
             'statusCode': status,
-            'headers': {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'},
             'body': json.dumps(result, cls=DecimalEncoder)
         }
     
