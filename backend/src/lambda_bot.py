@@ -18,8 +18,16 @@ Deploy to AWS Lambda with:
 
 import json
 import sys
+import os
 from pathlib import Path
 from decimal import Decimal
+
+# Load environment variables for local testing
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 # Add src to path for Lambda environment
 sys.path.insert(0, 'src')
@@ -27,7 +35,6 @@ sys.path.insert(0, 'src')
 try:
     from anthropic import Anthropic
 except ImportError:
-    # Fallback if anthropic not installed
     Anthropic = None
 
 
@@ -104,7 +111,14 @@ class SupportBot:
         if not Anthropic:
             raise RuntimeError("anthropic library not installed")
         
-        self.client = Anthropic()
+        # Use provided API key or get from environment
+        api_key = api_key or os.getenv('ANTHROPIC_API_KEY')
+        
+        if not api_key:
+            raise RuntimeError("ANTHROPIC_API_KEY not found in environment or arguments")
+        
+        # Initialize client with API key
+        self.client = Anthropic(api_key=api_key)
         self.conversation_history = []
     
     def chat(self, question, profile=None, recommendations=None):
