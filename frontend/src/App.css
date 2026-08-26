@@ -98,7 +98,7 @@
 }
 
 /* Chat Side Panel */
-.chat-side-panel {
+/* .chat-side-panel {
   position: fixed;
   right: 0;
   top: 0;
@@ -111,7 +111,7 @@
   flex-direction: column;
   transform: translateX(100%);
   transition: transform 0.3s ease;
-}
+} */
 
 .chat-side-panel.open {
   transform: translateX(0);

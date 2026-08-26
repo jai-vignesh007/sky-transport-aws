@@ -113,7 +113,7 @@ function App() {
             💬
           </button>
 
-          {/* Chat Side Panel */}
+          {/* Chat Side Panel
           <div className={`chat-side-panel ${chatOpen ? 'open' : ''}`}>
             <div className="chat-panel-header">
               <h3>Compliance Expert</h3>
@@ -125,15 +125,15 @@ function App() {
               </button>
             </div>
             <ChatBot profile={profile} recommendations={recommendations} />
-          </div>
+          </div> */}
 
-          {/* Chat Panel Overlay (click to close) */}
+          {/* Chat Panel Overlay (click to close)
           {chatOpen && (
             <div
               className="chat-panel-overlay"
               onClick={() => setChatOpen(false)}
             />
-          )}
+          )} */}
         </>
       )}
 
