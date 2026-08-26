@@ -75,7 +75,6 @@ function App() {
         {step === 'wizard' && (
           <Wizard onSubmit={handleWizardSubmit} loading={loading} />
         )}
-
         {step === 'results' && profile && recommendations && (
           <div className="results-container">
             <div className="results-header">
