@@ -1,11 +1,10 @@
-cat > README.md << 'EOF'
 # Sky Transport Service Recommender
 
 Smart onboarding system for Sky Transport Solutions.
 
 ## Project Status
 - [x] Module 1: Services Database
-- [ ] Module 2: Recommender Logic
+- [x] Module 2: Recommender Logic
 - [ ] Module 3: Recommender Lambda
 - [ ] Module 4: Support Bot Lambda
 - [ ] Module 5: Utils & Helpers
