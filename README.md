@@ -5,7 +5,7 @@ Smart onboarding system for Sky Transport Solutions.
 ## Project Status
 - [x] Module 1: Services Database
 - [x] Module 2: Recommender Logic
-- [ ] Module 3: Recommender Lambda
+- [x] Module 3: Recommender Lambda
 - [ ] Module 4: Support Bot Lambda
 - [ ] Module 5: Utils & Helpers
 - [ ] Module 6: React App
