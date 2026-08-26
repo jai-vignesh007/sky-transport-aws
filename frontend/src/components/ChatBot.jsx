@@ -1,169 +1,103 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
+import './ChatBot.css';
 
-function ChatBot({ profile, recommendations }) {
+export default function ChatBot({ recommendations, profile }) {
   const [messages, setMessages] = useState([
-    {
-      id: 1,
-      role: 'bot',
-      text: "Hi! I'm your compliance expert. Ask me anything about the services you need.",
-      timestamp: new Date()
-    }
+    { role: 'assistant', content: "Hi! I'm your compliance expert. Ask me anything about the services you need." }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 0);
   };
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
+  const handleSend = async () => {
+    if (!input.trim()) return;
 
-    if (!input.trim()) {
-      return;
-    }
-
-    // Add user message
-    const userMessage = {
-      id: messages.length + 1,
-      role: 'user',
-      text: input,
-      timestamp: new Date()
-    };
-
-    setMessages(prev => [...prev, userMessage]);
+    const userMessage = input;
     setInput('');
+    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setLoading(true);
 
     try {
-      // Call bot Lambda function
       const response = await fetch(
-        process.env.REACT_APP_BOT_URL || 'https://api.example.com/bot',
+        process.env.REACT_APP_BOT_URL || '/api/bot',
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            question: input,
-            profile: profile,
-            recommendations: recommendations
-          }),
+            question: userMessage,
+            profile: profile || {},
+            recommendations: recommendations || []
+          })
         }
       );
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
       const data = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to get response');
+      if (data.success) {
+        setMessages(prev => [...prev, { role: 'assistant', content: data.answer }]);
+      } else {
+        setMessages(prev => [...prev, { role: 'assistant', content: `Error: ${data.error || 'Unknown error'}` }]);
       }
-
-      // Add bot response
-      const botMessage = {
-        id: messages.length + 2,
-        role: 'bot',
-        text: data.answer,
-        timestamp: new Date(),
-        sources: data.sources
-      };
-
-      setMessages(prev => [...prev, botMessage]);
-    } catch (err) {
-      const errorMessage = {
-        id: messages.length + 2,
-        role: 'bot',
-        text: `Sorry, I encountered an error: ${err.message}. Please try again.`,
-        timestamp: new Date()
-      };
-
-      setMessages(prev => [...prev, errorMessage]);
-      console.error('Error:', err);
+    } catch (error) {
+      setMessages(prev => [...prev, { role: 'assistant', content: `Error: ${error.message}` }]);
     } finally {
       setLoading(false);
     }
   };
 
-  const formatTime = (date) => {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
   return (
-    <div className="chatbot">
-      <div className="chatbot-header">
-        <h3>Ask Our Compliance Expert</h3>
-      </div>
-
-      <div className="chat-messages">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`message ${message.role === 'user' ? 'user-message' : 'bot-message'}`}
-          >
-            <div className="message-content">
-              <p>{message.text}</p>
-              {message.sources && message.sources.length > 0 && (
-                <div className="message-sources">
-                  <strong>Related services:</strong>
-                  <ul>
-                    {message.sources.map((source) => (
-                      <li key={source.service_id}>{source.service_name}</li>
-                    ))}
-                  </ul>
+    <div className="chatbot-wrapper">
+      <div className="chatbot-panel">
+        <div className="chatbot-header">
+          <span>Compliance Expert</span>
+        </div>
+        
+        <div className="chatbot-body">
+          <div className="messages-container">
+            {messages.map((msg, idx) => (
+              <div key={idx} className={`message message-${msg.role}`}>
+                <div className="message-content">
+                  <ReactMarkdown>{msg.content}</ReactMarkdown>
                 </div>
-              )}
-            </div>
-            <span className="message-time">{formatTime(message.timestamp)}</span>
+              </div>
+            ))}
+            <div ref={messagesEndRef} style={{ height: 0 }} />
           </div>
-        ))}
+        </div>
 
-        {loading && (
-          <div className="message bot-message">
-            <div className="message-content">
-              <p className="typing-indicator">
-                <span></span><span></span><span></span>
-              </p>
-            </div>
-          </div>
-        )}
-
-        <div ref={messagesEndRef} />
-      </div>
-
-      <form className="chat-input-form" onSubmit={handleSendMessage}>
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask me about any service..."
-          className="chat-input"
-          disabled={loading}
-          maxLength="500"
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="chat-send-btn"
-        >
-          {loading ? '...' : 'Send'}
-        </button>
-      </form>
-
-      <div className="chatbot-tips">
-        <p className="tip-text">
-          💡 Try asking: "Do I need Form 2290?" or "What's the deadline for CARB?"
-        </p>
+        <div className="chatbot-footer">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === 'Enter' && !loading) {
+                handleSend();
+              }
+            }}
+            placeholder="Ask a question..."
+            disabled={loading}
+            className="input-field"
+          />
+          <button 
+            onClick={handleSend} 
+            disabled={loading}
+            className="send-btn"
+          >
+            {loading ? '...' : '→'}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
-
-export default ChatBot;
